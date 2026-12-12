@@ -43,7 +43,7 @@ given.**
 
 ## Code
 
-[[REPO]]
+https://github.com/Khozhijon/fine-print
 
 ## The bug hiding behind 18/18
 
