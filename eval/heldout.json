@@ -1,0 +1,218 @@
+[
+ {
+  "id": "andurilindustries-5265097007",
+  "url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5265097007",
+  "company": "Anduril Industries",
+  "title": "2027 Product Designer Intern",
+  "expected": "SKIP",
+  "clause": "Must be a U.S. Person due to required access to U.S. export-controlled information or facilities",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "spacex-8621757002",
+  "url": "https://job-boards.greenhouse.io/spacex/jobs/8621757002",
+  "company": "SpaceX",
+  "title": "Summer 2027 Software Engineering Internship/Co-op",
+  "expected": "SKIP",
+  "clause": "Applicant for this intern position must be a (i) U.S. citizen or national",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "rocketlab-7990138003",
+  "url": "https://job-boards.greenhouse.io/rocketlab/jobs/7990138003",
+  "company": "Rocket Lab Corporation",
+  "title": "Systems Engineering Intern Summer 2027",
+  "expected": "SKIP",
+  "clause": "Rocket Lab Employees must be a U.S. citizen, lawful U.S. permanent resident",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "andurilindustries-5261731007",
+  "url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5261731007",
+  "company": "Anduril Industries",
+  "title": "2027 Brand Marketing Intern",
+  "expected": "SKIP",
+  "clause": "Must be a U.S. Person due to required access to U.S. export-controlled information or facilities",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "robinhood-8417835",
+  "url": "https://job-boards.greenhouse.io/robinhood/jobs/8417835",
+  "company": "Robinhood",
+  "title": "Corporate Treasury Operations Intern (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "robinhood-8193710",
+  "url": "https://job-boards.greenhouse.io/robinhood/jobs/8193710",
+  "company": "Robinhood",
+  "title": "Crypto Partnership Intern (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "rocketlab-7984568003",
+  "url": "https://job-boards.greenhouse.io/rocketlab/jobs/7984568003",
+  "company": "Rocket Lab Corporation",
+  "title": "Supply Chain Intern Summer 2027",
+  "expected": "SKIP",
+  "clause": "Rocket Lab Employees must be a U.S. citizen, lawful U.S. permanent resident",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "stripe-8097801",
+  "url": "https://job-boards.greenhouse.io/stripe/jobs/8097801",
+  "company": "Stripe",
+  "title": "Software Engineer, Intern (Summer or Winter)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "datadog-8114186",
+  "url": "https://job-boards.greenhouse.io/datadog/jobs/8114186",
+  "company": "Datadog",
+  "title": "Software Engineering Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "airbnb-8406333",
+  "url": "https://job-boards.greenhouse.io/airbnb/jobs/8406333",
+  "company": "Airbnb",
+  "title": "Partnerships Enablement Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "spacex-8636143002",
+  "url": "https://job-boards.greenhouse.io/spacex/jobs/8636143002",
+  "company": "SpaceX",
+  "title": "Spring 2027 Civil Engineering Internship",
+  "expected": "SKIP",
+  "clause": "Applicant for this intern position must be a (i) U.S. citizen or national",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "stripe-8241260",
+  "url": "https://job-boards.greenhouse.io/stripe/jobs/8241260",
+  "company": "Stripe",
+  "title": "High School Internship, Software Engineering (Summer 2027)",
+  "expected": "ASK",
+  "clause": "Ability to meet the employment eligibility, minimum age, and documentation requirements",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "coinbase-8187551",
+  "url": "https://job-boards.greenhouse.io/coinbase/jobs/8187551",
+  "company": "Coinbase",
+  "title": "Sales Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "duolingo-8974248002",
+  "url": "https://job-boards.greenhouse.io/duolingo/jobs/8974248002",
+  "company": "Duolingo",
+  "title": "Creative Technology, Thrive Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "coinbase-8175441",
+  "url": "https://job-boards.greenhouse.io/coinbase/jobs/8175441",
+  "company": "Coinbase",
+  "title": "Machine Learning Engineer Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "verkada-5219131007",
+  "url": "https://job-boards.greenhouse.io/verkada/jobs/5219131007",
+  "company": "Verkada",
+  "title": "Mobile Software Engineering Intern 2027",
+  "expected": "APPLY",
+  "clause": "We do sponsor and take over sponsorship of employment visas for this role.",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "figma-6180005004",
+  "url": "https://job-boards.greenhouse.io/figma/jobs/6180005004",
+  "company": "Figma",
+  "title": "Product Design Intern (2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "airbnb-8376005",
+  "url": "https://job-boards.greenhouse.io/airbnb/jobs/8376005",
+  "company": "Airbnb",
+  "title": "Communications Intern, France",
+  "expected": "ASK",
+  "clause": "Please note we are unable to provide relocation or visa sponsorship for this position.",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "figma-6152695004",
+  "url": "https://job-boards.greenhouse.io/figma/jobs/6152695004",
+  "company": "Figma",
+  "title": "Software Engineer Intern (London, United Kingdom) (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "scaleai-4730845005",
+  "url": "https://job-boards.greenhouse.io/scaleai/jobs/4730845005",
+  "company": "Scale AI",
+  "title": "Software Engineering Intern (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "pinterest-8138090",
+  "url": "https://job-boards.greenhouse.io/pinterest/jobs/8138090",
+  "company": "Pinterest",
+  "title": "Master's Machine Learning Internship 2027 (USA)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "lyft-8843341002",
+  "url": "https://job-boards.greenhouse.io/lyft/jobs/8843341002",
+  "company": "Lyft",
+  "title": "Applied Scientist Intern, PhD (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "databricks-7011263002",
+  "url": "https://job-boards.greenhouse.io/databricks/jobs/7011263002",
+  "company": "Databricks",
+  "title": "PhD GenAI Research Scientist Intern",
+  "expected": "ASK",
+  "clause": "If access to export-controlled technology or source code is required for performance of job duties",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ },
+ {
+  "id": "samsara-8325371",
+  "url": "https://job-boards.greenhouse.io/samsara/jobs/8325371",
+  "company": "Samsara",
+  "title": "Account Development Representative Intern - Phoenix",
+  "expected": "ASK",
+  "clause": "",
+  "note": "held-out: seeded random sample (seed 20261212, max 2 per company), labelled 12 Dec before any run on it"
+ }
+]

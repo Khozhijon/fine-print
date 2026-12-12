@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+data/snapshots/
+runs/*.log
+runs/discarded/*.log
+notes/
+.claude/
+submission/VIDEO_SCRIPT.md
+submission/video/work/
+.DS_Store

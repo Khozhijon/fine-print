@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine Print</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1c1a17; --soft:#6f6a61; --line:#e4dfd4;
+          --apply:#17663a; --skip:#a3271f; --ask:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font:600 40px/1.1 Georgia,serif; margin:0 0 6px; }
+  .sub { color:var(--soft); margin:0 0 24px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; min-width:0; font:inherit; padding:12px 14px; border:1px solid var(--line);
+          border-radius:10px; background:var(--card); }
+  button { font:inherit; font-weight:600; padding:12px 18px; border:0; border-radius:10px;
+           background:var(--ink); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 28px; }
+  .chips button { background:transparent; color:var(--soft); border:1px solid var(--line);
+                  padding:6px 12px; font-weight:400; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px;
+          margin-bottom:16px; }
+  .job { color:var(--soft); font-size:14px; }
+  .verdict { font:700 56px/1 Georgia,serif; margin:10px 0 8px; }
+  .APPLY { color:var(--apply); } .SKIP { color:var(--skip); } .ASK { color:var(--ask); }
+  blockquote { margin:16px 0 6px; padding:12px 16px; border-left:4px solid currentColor;
+               background:var(--bg); border-radius:0 8px 8px 0; font-family:Georgia,serif; }
+  .check { font-size:13px; font-weight:600; }
+  .ok { color:var(--apply); } .bad { color:var(--skip); }
+  .stats { display:flex; flex-wrap:wrap; gap:22px; margin-top:18px; border-top:1px solid var(--line);
+           padding-top:14px; }
+  .stats b { display:block; font-size:20px; } .stats span { color:var(--soft); font-size:12px; }
+  .trace { font:12px ui-monospace,Menlo,monospace; color:var(--soft); margin-top:12px;
+           word-break:break-all; }
+  li { margin-bottom:6px; font-size:14px; }
+  .answer { white-space:pre-wrap; margin-top:14px; }
+  #status { color:var(--soft); min-height:24px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fine Print</h1>
+  <p class="sub">Can an F-1 student apply for this internship? An answer, and the sentence it rests on.</p>
+  <form id="form">
+    <input id="url" type="url" required placeholder="Paste a Greenhouse or Lever job link" aria-label="Job link">
+    <button id="go">Check</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <p id="status" role="status"></p>
+
+  <section class="card" id="result" hidden>
+    <div class="job" id="job"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="reason"></div>
+    <blockquote id="quote"></blockquote>
+    <div class="check" id="check"></div>
+    <div class="stats" id="stats"></div>
+    <div class="trace" id="trace"></div>
+  </section>
+
+  <section class="card" id="found" hidden>
+    <b>Every eligibility sentence in the full posting</b>
+    <div class="job">Found by plain code, not by the model, so you can check the answer yourself.</div>
+    <ul id="sentences"></ul>
+  </section>
+
+  <section class="card" id="follow" hidden>
+    <form id="askform">
+      <input id="question" required value="What should I ask the recruiter?" aria-label="Follow-up question">
+      <button id="ask">Ask</button>
+    </form>
+    <div class="answer" id="answer"></div>
+  </section>
+  <p class="job">Not legal advice. Your school's international office has the final word on CPT.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let conversation = null;
+
+async function post(path, body) {
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"},
+                               body:JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "request failed");
+  return data;
+}
+
+function stat(value, label) {
+  const d = document.createElement("div"), b = document.createElement("b"),
+        s = document.createElement("span");
+  b.textContent = value; s.textContent = label; d.append(b, s); return d;
+}
+
+fetch("/config").then(r => r.json()).then(c => {
+  for (const e of c.examples) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = e.label;
+    b.onclick = () => { $("url").value = e.url; $("form").requestSubmit(); };
+    $("chips").append(b);
+  }
+});
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  $("go").disabled = true; $("status").textContent = "Reading the posting…";
+  for (const id of ["result","found","follow"]) $(id).hidden = true;
+  $("answer").textContent = "";
+  try {
+    const d = await post("/check", {url:$("url").value});
+    conversation = d.conversation_id;
+    $("job").textContent = d.company + " · " + d.title;
+    $("verdict").textContent = d.verdict || "No answer";
+    $("verdict").className = "verdict " + (d.verdict || "");
+    $("reason").textContent = d.reason || d.error || "";
+    $("quote").hidden = !d.quote;
+    $("quote").textContent = d.quote;
+    $("quote").className = d.verdict || "";
+    $("check").textContent = !d.quote ? "No sentence quoted."
+      : d.quote_verified ? "✓ Quote found word for word in the posting"
+      : "✗ This quote is NOT in the posting. Do not trust the answer.";
+    $("check").className = "check " + (d.quote && d.quote_verified ? "ok" : d.quote ? "bad" : "");
+    const cost = d.usage.cost_usd;
+    $("stats").replaceChildren(
+      stat(d.seconds + " s", "end to end"),
+      stat(d.usage.input_tokens + " / " + d.usage.output_tokens, "tokens in / out"),
+      stat(d.usage.model_calls, "model calls"),
+      stat(cost == null ? "–" : "$" + cost.toFixed(5), "at list price"),
+      stat(d.chars_sent + " of " + d.chars_total, "characters sent to the model"));
+    $("trace").textContent = "Sentry trace " + d.trace_id;
+    if (d.trace_url) {
+      const a = document.createElement("a");
+      a.href = d.trace_url; a.target = "_blank"; a.rel = "noreferrer"; a.textContent = " · open";
+      $("trace").append(a);
+    }
+    $("sentences").replaceChildren(...(d.sentences.length ? d.sentences
+        : ["The posting says nothing about visas or citizenship."]).map(s => {
+      const li = document.createElement("li"); li.textContent = s; return li;
+    }));
+    $("result").hidden = false; $("found").hidden = false; $("follow").hidden = !d.verdict;
+    $("status").textContent = "";
+  } catch (e) {
+    $("status").textContent = e.message;
+  } finally { $("go").disabled = false; }
+};
+
+$("askform").onsubmit = async ev => {
+  ev.preventDefault();
+  $("ask").disabled = true; $("answer").textContent = "Thinking…";
+  try {
+    const d = await post("/ask", {conversation_id:conversation, question:$("question").value});
+    $("answer").textContent = d.answer;
+  } catch (e) { $("answer").textContent = e.message; }
+  finally { $("ask").disabled = false; }
+};
+</script>
+</body>
+</html>

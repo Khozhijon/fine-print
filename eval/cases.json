@@ -1,0 +1,164 @@
+[
+ {
+  "id": "airbnb-8360382",
+  "url": "https://job-boards.greenhouse.io/airbnb/jobs/8360382",
+  "company": "Airbnb",
+  "title": "Legal Intern, Tax",
+  "expected": "APPLY",
+  "clause": "Work authorization for employment in the United States is required (CPT/OPT is accepted)",
+  "note": "CPT/OPT accepted although sponsorship is unavailable"
+ },
+ {
+  "id": "airbnb-8431495",
+  "url": "https://job-boards.greenhouse.io/airbnb/jobs/8431495",
+  "company": "Airbnb",
+  "title": "Legal Intern, Privacy",
+  "expected": "APPLY",
+  "clause": "Work authorization for employment in the United States is required (CPT/OPT is accepted)",
+  "note": "CPT/OPT accepted although sponsorship is unavailable"
+ },
+ {
+  "id": "airbnb-8431597",
+  "url": "https://job-boards.greenhouse.io/airbnb/jobs/8431597",
+  "company": "Airbnb",
+  "title": "Legal Intern, General Counsel",
+  "expected": "APPLY",
+  "clause": "Work authorization for employment in the United States is required (CPT/OPT is accepted)",
+  "note": "CPT/OPT accepted although sponsorship is unavailable"
+ },
+ {
+  "id": "verkada-5056164007",
+  "url": "https://job-boards.greenhouse.io/verkada/jobs/5056164007",
+  "company": "Verkada",
+  "title": "Technical Support Engineering Intern - Spring 2027",
+  "expected": "APPLY",
+  "clause": "We do sponsor and take over sponsorship of employment visas for this role.",
+  "note": "employer sponsors"
+ },
+ {
+  "id": "verkada-5210813007",
+  "url": "https://job-boards.greenhouse.io/verkada/jobs/5210813007",
+  "company": "Verkada",
+  "title": "Backend Software Engineering Intern 2027",
+  "expected": "APPLY",
+  "clause": "We do sponsor and take over sponsorship of employment visas for this role.",
+  "note": "employer sponsors"
+ },
+ {
+  "id": "spacex-8616338002",
+  "url": "https://job-boards.greenhouse.io/spacex/jobs/8616338002",
+  "company": "SpaceX",
+  "title": "Spring 2027 Engineering Internship/Co-op",
+  "expected": "SKIP",
+  "clause": "U.S. lawful permanent resident",
+  "note": "citizens, residents, refugees only"
+ },
+ {
+  "id": "andurilindustries-5148079007",
+  "url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5148079007",
+  "company": "Anduril Industries",
+  "title": "2027 Software Engineer Intern",
+  "expected": "SKIP",
+  "clause": "Must be a U.S. Person",
+  "note": "export control"
+ },
+ {
+  "id": "andurilindustries-5297134007",
+  "url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5297134007",
+  "company": "Anduril Industries",
+  "title": "2027 Mission Operations Engineer Intern",
+  "expected": "SKIP",
+  "clause": "Must be a U.S. Person",
+  "note": "export control, clause far down a long posting"
+ },
+ {
+  "id": "rocketlab-8217182003",
+  "url": "https://job-boards.greenhouse.io/rocketlab/jobs/8217182003",
+  "company": "Rocket Lab Corporation",
+  "title": "RF Design Intern",
+  "expected": "SKIP",
+  "clause": "Rocket Lab Employees must be a U.S. citizen",
+  "note": "ITAR"
+ },
+ {
+  "id": "pinterest-8443043",
+  "url": "https://job-boards.greenhouse.io/pinterest/jobs/8443043",
+  "company": "Pinterest",
+  "title": "Software Engineer Intern, AI Enablement (USA)",
+  "expected": "ASK",
+  "clause": "This position is not eligible for immigration sponsorship",
+  "note": "no sponsorship, silent on CPT"
+ },
+ {
+  "id": "pinterest-8140217",
+  "url": "https://job-boards.greenhouse.io/pinterest/jobs/8140217",
+  "company": "Pinterest",
+  "title": "UX Quantitative Research Intern (USA)",
+  "expected": "ASK",
+  "clause": "applicants must be currently legally authorized to work in the United States on a full-time basis",
+  "note": "vague"
+ },
+ {
+  "id": "andurilindustries-5269977007",
+  "url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5269977007",
+  "company": "Anduril Industries",
+  "title": "2027 Finance Data Analyst Intern",
+  "expected": "ASK",
+  "clause": "Must be authorized to work in the United States",
+  "note": "vague"
+ },
+ {
+  "id": "cloudflare-8199958",
+  "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8199958",
+  "company": "Cloudflare",
+  "title": "Software Engineer Intern (2027) - Austin, TX",
+  "expected": "ASK",
+  "clause": "conditioned on your authorization to receive software or technology controlled under these U.S. export laws",
+  "note": "conditional export licence"
+ },
+ {
+  "id": "figma-6143238004",
+  "url": "https://job-boards.greenhouse.io/figma/jobs/6143238004",
+  "company": "Figma",
+  "title": "Software Engineer Intern (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "silent"
+ },
+ {
+  "id": "stripe-8128745",
+  "url": "https://job-boards.greenhouse.io/stripe/jobs/8128745",
+  "company": "Stripe",
+  "title": "Software Engineer, Intern (Summer)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "silent"
+ },
+ {
+  "id": "databricks-6866538002",
+  "url": "https://job-boards.greenhouse.io/databricks/jobs/6866538002",
+  "company": "Databricks",
+  "title": "Data Science Intern (2027 Start)",
+  "expected": "ASK",
+  "clause": "it is within Employer's discretion whether to apply for a U.S. government license",
+  "note": "conditional export licence"
+ },
+ {
+  "id": "robinhood-8197614",
+  "url": "https://job-boards.greenhouse.io/robinhood/jobs/8197614",
+  "company": "Robinhood",
+  "title": "People Partner Intern (Summer 2027)",
+  "expected": "ASK",
+  "clause": "",
+  "note": "silent"
+ },
+ {
+  "id": "coinbase-8168315",
+  "url": "https://job-boards.greenhouse.io/coinbase/jobs/8168315",
+  "company": "Coinbase",
+  "title": "Software Engineer Intern",
+  "expected": "ASK",
+  "clause": "",
+  "note": "silent"
+ }
+]
