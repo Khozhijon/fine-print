@@ -42,7 +42,7 @@ variants can be compared side by side.
 
 ## Evaluate
 
-`eval/cases.json` holds 18 real internship postings with a hand-written label and the exact clause
+`eval/cases.json` holds 18 real internship postings with a label (proposed by an AI assistant, reviewed by the author) and the exact clause
 the label rests on.
 
 ```bash
@@ -99,6 +99,11 @@ where the cut-off changes the verdict, so it shows no regression and does not co
 in 7 tool calls. On the six test postings where that had happened: tool errors 6 to 0.
 
 On 20b the model did not misspell a URL, so `pin` never fired there.
+
+`eval/url_probe.py` looks for the cause. It sends only the first request, 90 times, with five versions of
+the answer tool's first field. Named `verdict`: 2 misspelled links in 36. Named `clause` (what `rules`
+uses): 42 in 54. The six postings were chosen because they had failed before. Rows are in
+`eval/url_probe_results.jsonl`.
 
 Not measured: `gate` alone, the single fixes on 120b, `pin` on the full sets with 120b. Raw rows are in
 `runs/*.jsonl`; `python -m fineprint compare runs/*.jsonl` rebuilds the numbers. The write-up is in

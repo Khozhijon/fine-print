@@ -1,0 +1,1 @@
+Then I opened one conversation, and saw a red tool call. The model had misspelled the company in a link it was given. It noticed, corrected itself, and still got the right answer. So my score never showed it. One query found seven of these.

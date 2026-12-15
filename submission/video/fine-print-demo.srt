@@ -1,0 +1,115 @@
+1
+00:00:00,200 --> 00:00:05,124
+If you study in the US on an F-1 visa, every internship posting raises one question.
+
+2
+00:00:05,124 --> 00:00:06,120
+Can I even apply?
+
+3
+00:00:06,120 --> 00:00:10,399
+The answer is one sentence, and it hides in a different place every time.
+
+4
+00:00:11,099 --> 00:00:13,681
+Fine Print reads the posting and answers:
+
+5
+00:00:13,681 --> 00:00:14,940
+apply, skip, or ask.
+
+6
+00:00:14,940 --> 00:00:17,521
+It shows the exact sentence it relied on.
+
+7
+00:00:17,521 --> 00:00:21,740
+And when the answer is ask, it tells you what to ask the recruiter.
+
+8
+00:00:22,433 --> 00:00:24,085
+Every run is traced in Sentry.
+
+9
+00:00:24,085 --> 00:00:27,886
+My improved version got eighteen out of eighteen test postings right.
+
+10
+00:00:27,886 --> 00:00:29,153
+I nearly stopped there.
+
+11
+00:00:29,866 --> 00:00:33,141
+Then I opened one conversation, and saw a red tool call.
+
+12
+00:00:33,141 --> 00:00:36,649
+The model had misspelled the company in a link it was given.
+
+13
+00:00:36,649 --> 00:00:40,216
+It noticed, corrected itself, and still got the right answer.
+
+14
+00:00:40,216 --> 00:00:41,853
+So my score never showed it.
+
+15
+00:00:41,853 --> 00:00:43,666
+One query found seven of these.
+
+16
+00:00:44,366 --> 00:00:48,006
+Now the tool fetches the link the user pasted, whatever the model typed.
+
+17
+00:00:48,700 --> 00:00:50,870
+The first version had a different bug.
+
+18
+00:00:50,870 --> 00:00:55,097
+Five fetches of the same page, two and a half minutes, and a wrong answer.
+
+19
+00:00:55,097 --> 00:00:58,011
+My tool cut the posting at six thousand characters.
+
+20
+00:00:58,011 --> 00:01:00,467
+This attribute on the tool span says false.
+
+21
+00:01:00,467 --> 00:01:03,095
+The deciding sentence never reached the model.
+
+22
+00:01:03,095 --> 00:01:06,180
+The small model and the large one failed the same way.
+
+23
+00:01:06,866 --> 00:01:10,359
+So now plain code finds the eligibility sentences first.
+
+24
+00:01:10,359 --> 00:01:12,105
+And Sentry is my scoreboard.
+
+25
+00:01:12,105 --> 00:01:15,037
+On the large model, the baseline got two wrong.
+
+26
+00:01:15,037 --> 00:01:20,026
+With the fixes, none, and fifty five percent fewer input tokens on the test set.
+
+27
+00:01:20,733 --> 00:01:23,127
+If you trace an agent, add one attribute.
+
+28
+00:01:23,127 --> 00:01:25,053
+Did the evidence reach the model?
+
+29
+00:01:25,053 --> 00:01:27,973
+Then read one conversation from a run that passed.

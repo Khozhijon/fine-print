@@ -1,0 +1,1 @@
+Fine Print reads the posting and answers: apply, skip, or ask. It shows the exact sentence it relied on. And when the answer is ask, it tells you what to ask the recruiter.

@@ -15,6 +15,8 @@ DEFAULT_BASE = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-20b"
 # USD per million tokens (input, output). Groq list price, read on 11 Dec 2026.
 PRICES = {"openai/gpt-oss-20b": (0.17, 0.36), "openai/gpt-oss-120b": (0.33, 0.71)}
+DAILY_AFTER = 120.0  # a longer retry-after than this is a daily cap, not the per-minute one
+DAILY_LIMIT = "Daily token limit reached"
 
 
 class LLMError(Exception):
@@ -70,9 +72,9 @@ class Client:
                     "gen_ai.operation.name": "chat",
                     "gen_ai.provider.name": self.provider,
                     "gen_ai.request.model": self.model,
-                    "gen_ai.system_instructions": system,
+                    "gen_ai.system_instructions": [{"type": "text", "content": system}] if system else None,
                     "gen_ai.input.messages": tracing.genai_messages(messages),
-                    "gen_ai.tool.definitions": [t["function"] for t in tools] or None,
+                    "gen_ai.tool.definitions": [{"type": "function", **t["function"]} for t in tools] or None,
                     "fineprint.attempt": attempt + 1,
                 },
             ) as s:
@@ -143,7 +145,7 @@ class Client:
                           "arguments": call["function"]["arguments"]})
         s.set("gen_ai.response.model", data.get("model"))
         s.set("gen_ai.response.id", data.get("id"))
-        s.set("gen_ai.response.finish_reasons", [choice.get("finish_reason")])
+        s.set("gen_ai.response.finish_reasons", choice.get("finish_reason"))
         s.set("gen_ai.output.messages", [{"role": "assistant", "parts": parts}])
         s.set("gen_ai.usage.input_tokens", u.get("prompt_tokens", 0))
         s.set("gen_ai.usage.output_tokens", u.get("completion_tokens", 0))
@@ -163,10 +165,6 @@ def _error(r: httpx.Response) -> dict:
         return err if isinstance(err, dict) else {"message": str(err)}
     except (json.JSONDecodeError, ValueError):
         return {}
-
-
-DAILY_AFTER = 120.0  # a longer retry-after than this is a daily cap, not the per-minute one
-DAILY_LIMIT = "Daily token limit reached"
 
 
 def _raw_seconds(value: str | None) -> float:

@@ -1,0 +1,1 @@
+If you trace an agent, add one attribute. Did the evidence reach the model? Then read one conversation from a run that passed.

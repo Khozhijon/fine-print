@@ -1,0 +1,1 @@
+The first version had a different bug. Five fetches of the same page, two and a half minutes, and a wrong answer. My tool cut the posting at six thousand characters. This attribute on the tool span says false. The deciding sentence never reached the model. The small model and the large one failed the same way.

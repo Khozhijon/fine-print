@@ -1,0 +1,1 @@
+So now plain code finds the eligibility sentences first. And Sentry is my scoreboard. On the large model, the baseline got two wrong. With the fixes, none, and fifty five percent fewer input tokens on the test set.

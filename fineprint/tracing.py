@@ -114,7 +114,7 @@ def genai_messages(messages: list[dict]) -> list[dict]:
         if m["role"] == "tool":
             out.append({"role": "tool", "parts": [{
                 "type": "tool_call_response", "id": m["tool_call_id"],
-                "name": names.get(m["tool_call_id"], ""), "content": m["content"]}]})
+                "name": names.get(m["tool_call_id"], ""), "response": m["content"]}]})
             continue
         parts = []
         if m.get("content"):
