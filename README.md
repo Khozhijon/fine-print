@@ -8,6 +8,8 @@ Job postings hide the answer in many shapes: "CPT/OPT is accepted, visa sponsors
 unavailable" (apply), "Must be a U.S. Person" (don't), "must be authorized to work in the United
 States" (ask the recruiter), or nothing at all.
 
+[Write-up on DEV](https://dev.to/khozhijon/my-agent-scored-1818-sentry-showed-it-misspelling-a-link-it-had-just-been-handed-1793) · [88-second demo](https://youtu.be/Z9LL1xr12Ks)
+
 This is not legal advice. Your school's international office has the final word on CPT.
 
 ## Run it

@@ -1,10 +1,10 @@
 ---
 title: "My agent scored 18/18. Sentry showed it misspelling a link it had just been handed."
-published: false
+published: true
 tags: devchallenge, sentrychallenge
 ---
 
-<!-- Draft of the DEV post. Every number comes from runs/*.jsonl and from traces seen in Sentry on 11-15 Dec 2026. -->
+<!-- Published on DEV on 15 Dec 2026. Every number comes from runs/*.jsonl and from traces seen in Sentry on 11-15 Dec 2026. -->
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
 
