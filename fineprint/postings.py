@@ -64,10 +64,11 @@ def _get_json(url: str) -> dict:
         raise PostingError(f"Could not load the posting ({type(e).__name__}).") from e
 
 
-def load(url: str, snapshots: Path = SNAPSHOTS) -> Posting:
+def load(url: str, snapshots: Path | None = SNAPSHOTS) -> Posting:
     source, board, job_id = parse_url(url)
     key = f"{board}-{job_id}"
-    cached = snapshots / f"{key}.json"
+    # Saved copies are for repeatable test runs. Pass snapshots=None to always read the live posting.
+    cached = snapshots / f"{key}.json" if snapshots else Path("/nonexistent/none.json")
     if source == "greenhouse":
         data = (
             json.loads(cached.read_text())
@@ -98,3 +99,8 @@ def load(url: str, snapshots: Path = SNAPSHOTS) -> Posting:
         location=(data.get("categories") or {}).get("location", ""),
         text=to_text("\n".join(body)),
     )
+
+
+def load_live(url: str) -> Posting:
+    """What `check` and `web` use: never a saved copy, so a closed posting is reported as closed."""
+    return load(url, snapshots=None)

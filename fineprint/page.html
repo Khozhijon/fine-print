@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fine Print</title>
 <style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1c1a17; --soft:#6f6a61; --line:#e4dfd4;
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1c1a17; --soft:#6f6a61; --line:#e4dfd4; --edge:#8f887c;
           --apply:#17663a; --skip:#a3271f; --ask:#8a5a00; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
@@ -14,13 +14,13 @@
   h1 { font:600 40px/1.1 Georgia,serif; margin:0 0 6px; }
   .sub { color:var(--soft); margin:0 0 24px; }
   form { display:flex; gap:8px; }
-  input { flex:1; min-width:0; font:inherit; padding:12px 14px; border:1px solid var(--line);
+  input { flex:1; min-width:0; font:inherit; padding:12px 14px; border:1px solid var(--edge);
           border-radius:10px; background:var(--card); }
   button { font:inherit; font-weight:600; padding:12px 18px; border:0; border-radius:10px;
            background:var(--ink); color:#fff; cursor:pointer; }
   button:disabled { opacity:.5; cursor:wait; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 28px; }
-  .chips button { background:transparent; color:var(--soft); border:1px solid var(--line);
+  .chips button { background:transparent; color:var(--soft); border:1px solid var(--edge);
                   padding:6px 12px; font-weight:400; font-size:13px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px;
           margin-bottom:16px; }
@@ -34,7 +34,7 @@
   .stats { display:flex; flex-wrap:wrap; gap:22px; margin-top:18px; border-top:1px solid var(--line);
            padding-top:14px; }
   .stats b { display:block; font-size:20px; } .stats span { color:var(--soft); font-size:12px; }
-  .trace { font:12px ui-monospace,Menlo,monospace; color:var(--soft); margin-top:12px;
+  .trace { font:12px ui-monospace,Menlo,monospace; color:var(--soft); margin-top:12px; overflow-wrap:anywhere;
            word-break:break-all; }
   li { margin-bottom:6px; font-size:14px; }
   .answer { white-space:pre-wrap; margin-top:14px; }
@@ -47,7 +47,7 @@
   <h1>Fine Print</h1>
   <p class="sub">Can an F-1 student apply for this internship? An answer, and the sentence it rests on.</p>
   <form id="form">
-    <input id="url" type="url" required placeholder="Paste a Greenhouse or Lever job link" aria-label="Job link">
+    <input id="url" type="url" required placeholder="Paste a Greenhouse job link" aria-label="Job link">
     <button id="go">Check</button>
   </form>
   <div class="chips" id="chips"></div>
@@ -64,8 +64,8 @@
   </section>
 
   <section class="card" id="found" hidden>
-    <b>Every eligibility sentence in the full posting</b>
-    <div class="job">Found by plain code, not by the model, so you can check the answer yourself.</div>
+    <b>Sentences a keyword search found in the full posting</b>
+    <div class="job">Found by plain code, not by the model, so you can check the answer yourself. The search can miss a sentence that uses none of its keywords.</div>
     <ul id="sentences"></ul>
   </section>
 
@@ -138,7 +138,7 @@ $("form").onsubmit = async ev => {
       $("trace").append(a);
     }
     $("sentences").replaceChildren(...(d.sentences.length ? d.sentences
-        : ["The posting says nothing about visas or citizenship."]).map(s => {
+        : ["No keyword match. That is not proof the posting says nothing: read it before you rely on this."]).map(s => {
       const li = document.createElement("li"); li.textContent = s; return li;
     }));
     $("result").hidden = false; $("found").hidden = false; $("follow").hidden = !d.verdict;

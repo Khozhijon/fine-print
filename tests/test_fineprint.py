@@ -271,3 +271,147 @@ def test_pin_fix_fetches_the_users_link_when_the_model_misspells_it(spans):
     assert seen_urls == [URL] and result.url_repairs == 1 and result.tool_errors == 0
     tool = [s for s in spans() if s["name"] == "execute_tool fetch_posting"][0]
     assert tool["fineprint.url_repaired"] is True and "acmee" in tool["fineprint.url_from_model"]
+
+
+def test_spans_follow_sentrys_documented_shapes(spans):
+    agent, _ = make_agent([fetch(), submit(verdict="ASK")])
+    agent.check(URL)
+    chats = [s for s in spans() if s["sentry.op"] == "gen_ai.chat"]
+    assert chats[0]["gen_ai.response.finish_reasons"] == '["tool_calls"]'
+    assert chats[0]["gen_ai.request.temperature"] == 0.0
+    tool_part = json.loads(chats[1]["gen_ai.input.messages"])[-1]["parts"][0]
+    assert tool_part["type"] == "tool_call_response" and tool_part["content"].startswith("Title: Intern")
+    tool = next(s for s in spans() if s["name"] == "execute_tool fetch_posting")
+    assert tool["gen_ai.tool.description"].startswith("Get the text")
+
+
+def test_an_unsupported_link_is_refused_before_any_model_call(spans):
+    agent, seen = make_agent([])
+    result = agent.check("https://jobs.ashbyhq.com/acme/123")
+    assert seen == [] and result.unavailable and result.error.startswith("Unsupported link")
+    root = next(s for s in spans() if s["sentry.op"] == "gen_ai.invoke_agent")
+    assert root["status"] == "error" and root["error.type"] == "PostingError"
+
+
+def test_a_closed_posting_stops_the_run_with_the_real_reason(spans):
+    agent, seen = make_agent([fetch(), fetch()])
+
+    def closed(url):
+        raise postings.PostingError("Could not load the posting (HTTPStatusError).")
+
+    agent.loader = closed
+    result = agent.check(URL)
+    assert len(seen) == 1 and result.unavailable and result.tool_errors == 1
+    assert "Could not load the posting" in result.error
+    assert evaluate.summary([{**vars(result), "correct": False, "expected": "ASK",
+                              "made_up_quote": False}])["posting_unavailable"] == 1
+
+
+def test_malformed_tool_arguments_become_tool_errors_not_crashes(spans):
+    null_url = reply(tool_call("fetch_posting", {"url": None}))
+    listy = reply(tool_call("submit_verdict", {"clause": ["will_not_sponsor"], "quote": "", "reason": "x"}, "c2"))
+    agent, _ = make_agent([null_url, fetch(), listy, submit(clause="will_not_sponsor")],
+                          fixes=("rules",))
+    agent.loader = lambda url: postings.parse_url(url) and POSTING
+    result = agent.check(URL)
+    assert result.verdict == "ASK" and result.tool_errors == 1 and result.error is None
+
+
+def test_an_unreadable_reply_and_a_server_error_end_cleanly(spans):
+    agent, seen = make_agent([httpx.Response(200, text="<html>gateway</html>")])
+    result = agent.check(URL)
+    assert result.verdict is None and "could not be read" in result.error
+    agent, seen = make_agent([httpx.Response(503, text="busy"), fetch(), submit(verdict="ASK")])
+    result = agent.check(URL)
+    assert result.verdict == "ASK" and len(seen) == 3
+    failed = [s for s in spans() if s.get("error.type") == "http_503"]
+    assert len(failed) == 1
+
+
+def test_check_and_web_use_the_fixes_unless_told_not_to(monkeypatch, capsys):
+    from fineprint import __main__ as cli
+
+    made = []
+
+    class Stop(Exception):
+        pass
+
+    def fake_agent(client, fixes=(), loader=None):
+        made.append(tuple(fixes))
+        raise Stop
+
+    monkeypatch.setattr(cli, "Agent", fake_agent)
+    monkeypatch.setattr(cli, "load_env", lambda: None)
+    for argv in (["check", URL], ["check", URL, "--baseline"], ["eval"], ["eval", "--fix", "scan"]):
+        with pytest.raises(Stop):
+            cli.main(argv)
+    assert made == [cli.FIXES, (), (), ("scan",)]
+
+
+def test_compare_keeps_long_run_names_readable(tmp_path):
+    row = {"id": "a", "correct": True, "verdict": "ASK", "expected": "ASK", "made_up_quote": False,
+           "clause_reached_model": None, "seconds": 1.0, "usage": {}, "tool_errors": 0,
+           "gate_rejections": 0}
+    names = ["scan+gate+rules+pin__gpt-oss-120b__run1", "scan+gate+rules+pin__gpt-oss-120b__heldout"]
+    files = []
+    for name in names:
+        p = tmp_path / f"{name}.jsonl"
+        p.write_text(json.dumps(row) + "\n")
+        files.append(p)
+    text = evaluate.compare(files)
+    assert all(name in text for name in names)
+
+
+def test_the_one_file_repro_sends_the_same_first_request_as_the_agent():
+    import repro_typo
+    from fineprint import agent as a
+
+    assert repro_typo.SYSTEM == a.SYSTEM
+    assert repro_typo.tools("verdict") == [a._FETCH, a._submit_tool(frozenset())]
+    sent = repro_typo.body("verdict", URL)["messages"][1]["content"]
+    assert sent == f"Here is a job link: {URL}\nShould I apply?"
+
+
+def test_gate_never_shows_a_made_up_quote_even_for_ask(spans):
+    agent, _ = make_agent([fetch(), submit(verdict="ASK", quote="We sponsor every visa.", reason="unclear")],
+                          fixes=("gate",))
+    result = agent.check(URL)
+    assert (result.verdict, result.quote, result.quote_verified) == ("ASK", "", False)
+    assert result.gate_rejections == 0  # an ASK is kept, only the quote is dropped
+
+
+def test_a_forced_ask_does_not_keep_the_rejected_reason(spans):
+    bad = dict(verdict="APPLY", quote="We sponsor every visa.", reason="The posting says CPT is accepted.")
+    agent, _ = make_agent([fetch(), submit(**bad), submit(**bad)], fixes=("gate",))
+    result = agent.check(URL)
+    assert (result.verdict, result.quote, result.gate_rejections) == ("ASK", "", 2)
+    assert "CPT is accepted" not in result.reason and "ask the recruiter" in result.reason
+
+
+def test_check_and_web_never_answer_from_a_saved_copy(tmp_path, monkeypatch):
+    from fineprint import postings
+
+    (tmp_path / "airbnb-1.json").write_text(json.dumps({"title": "Saved", "content": "old text"}))
+    asked = []
+    monkeypatch.setattr(postings, "_get_json", lambda url: asked.append(url) or {"title": "Live", "content": "x"})
+    assert postings.load("https://job-boards.greenhouse.io/airbnb/jobs/1", snapshots=tmp_path).title == "Saved"
+    monkeypatch.setattr(postings, "SNAPSHOTS", tmp_path)
+    assert postings.load_live("https://job-boards.greenhouse.io/airbnb/jobs/1").title == "Live" and asked
+
+
+def test_pin_does_not_count_a_dropped_tracking_parameter_as_a_repair(spans):
+    given = URL + "?gh_src=abc"
+    agent, _ = make_agent([fetch(), submit(verdict="ASK")], fixes=("pin",))
+    result = agent.check(given)
+    assert result.url_repairs == 0
+    tool = [s for s in spans() if s["name"] == "execute_tool fetch_posting"][0]
+    assert "fineprint.url_repaired" not in tool
+
+
+def test_a_refused_answer_is_a_failed_tool_span(spans):
+    agent, _ = make_agent([fetch(), submit(verdict="MAYBE"), submit(verdict="ASK")])
+    result = agent.check(URL)
+    assert result.verdict == "ASK"
+    first, second = [s for s in spans() if s["name"] == "execute_tool submit_verdict"]
+    assert (first["status"], first["error.type"]) == ("error", "VerdictRejected")
+    assert second["status"] == "ok" and "error.type" not in second

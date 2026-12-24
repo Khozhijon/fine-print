@@ -7,7 +7,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import evaluate, evidence, tracing
+from . import evaluate, evidence, postings, tracing
 from .agent import Agent
 from .llm import LLMError
 
@@ -82,7 +82,10 @@ def serve(agent: Agent, port: int) -> None:
             sessions[result.conversation_id] = result
             found = []
             if result.verdict:
-                found = evidence.eligibility_sentences(agent.loader(url).text)
+                try:
+                    found = evidence.eligibility_sentences(agent.loader(url).text)
+                except postings.PostingError:
+                    found = []
             self._json(200, {
                 "conversation_id": result.conversation_id, "title": result.title,
                 "company": result.company, "verdict": result.verdict, "reason": result.reason,

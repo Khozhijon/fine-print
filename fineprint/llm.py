@@ -64,14 +64,16 @@ class Client:
     def chat(self, messages: list[dict], tools: list[dict], usage: Usage) -> dict:
         """Return the assistant message. Rate limits are waited out, visibly."""
         system = next((m["content"] for m in messages if m["role"] == "system"), None)
+        retried = False  # one short retry for a network error or a 5xx, which are often brief
         for attempt in range(self.max_waits + 1):
-            retry_after = None
+            retry_after, again = None, False
             with tracing.span(
                 f"chat {self.model}", "gen_ai.chat",
                 **{
                     "gen_ai.operation.name": "chat",
                     "gen_ai.provider.name": self.provider,
                     "gen_ai.request.model": self.model,
+                    "gen_ai.request.temperature": 0.0,
                     "gen_ai.system_instructions": [{"type": "text", "content": system}] if system else None,
                     "gen_ai.input.messages": tracing.genai_messages(messages),
                     "gen_ai.tool.definitions": [{"type": "function", **t["function"]} for t in tools] or None,
@@ -88,12 +90,17 @@ class Client:
                     )
                 except httpx.HTTPError as e:
                     s.fail("network", type(e).__name__)
-                    raise LLMError(f"Could not reach the model provider ({type(e).__name__}).") from e
-                s.set("http.response.status_code", r.status_code)
-                left = r.headers.get("x-ratelimit-remaining-tokens")
-                s.set("fineprint.ratelimit.tokens_left", int(float(left)) if left else None)
+                    if retried:
+                        raise LLMError(f"Could not reach the model provider ({type(e).__name__}).") from e
+                    r, again = None, True
+                if r is not None:
+                    s.set("http.response.status_code", r.status_code)
+                    left = r.headers.get("x-ratelimit-remaining-tokens")
+                    s.set("fineprint.ratelimit.tokens_left", int(float(left)) if left else None)
 
-                if r.status_code == 429:
+                if r is None:
+                    pass
+                elif r.status_code == 429:
                     message = _error(r).get("message", "rate limited")
                     raw = _raw_seconds(r.headers.get("retry-after"))
                     if raw > DAILY_AFTER or "per day" in message.lower():
@@ -104,6 +111,9 @@ class Client:
                         raise LLMError(f"{DAILY_LIMIT} (retry in about {max(1, round(raw / 60))} min).")
                     retry_after = _seconds(r.headers.get("retry-after"))
                     s.fail("rate_limit", message)
+                elif r.status_code >= 500 and not retried:
+                    s.fail(f"http_{r.status_code}", "server error, retried once")
+                    again = True
                 elif r.status_code >= 400:
                     err = _error(r)
                     code = err.get("code") or f"http_{r.status_code}"
@@ -114,8 +124,17 @@ class Client:
                         raise BrokenToolCall(err.get("message", "invalid tool call"))
                     raise LLMError(f"Model request failed: {code} (HTTP {r.status_code}).")
                 else:
-                    return self._record(s, r.json(), usage)
+                    try:
+                        return self._record(s, r.json(), usage)
+                    except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+                        # HTTP 200 with a body that is not a chat completion.
+                        s.fail("bad_response", type(e).__name__)
+                        raise LLMError("The model provider sent a reply that could not be read.") from e
 
+            if again:
+                retried = True
+                self.sleep(2.0)
+                continue
             if attempt == self.max_waits:
                 break
             usage.rate_limit_waits += 1
@@ -145,7 +164,9 @@ class Client:
                           "arguments": call["function"]["arguments"]})
         s.set("gen_ai.response.model", data.get("model"))
         s.set("gen_ai.response.id", data.get("id"))
-        s.set("gen_ai.response.finish_reasons", choice.get("finish_reason"))
+        # Sentry's docs ask for a stringified array here.
+        s.set("gen_ai.response.finish_reasons",
+              [choice["finish_reason"]] if choice.get("finish_reason") else None)
         s.set("gen_ai.output.messages", [{"role": "assistant", "parts": parts}])
         s.set("gen_ai.usage.input_tokens", u.get("prompt_tokens", 0))
         s.set("gen_ai.usage.output_tokens", u.get("completion_tokens", 0))
@@ -161,7 +182,8 @@ class Client:
 
 def _error(r: httpx.Response) -> dict:
     try:
-        err = r.json().get("error")
+        body = r.json()
+        err = body.get("error") if isinstance(body, dict) else body
         return err if isinstance(err, dict) else {"message": str(err)}
     except (json.JSONDecodeError, ValueError):
         return {}

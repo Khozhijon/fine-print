@@ -52,6 +52,14 @@ def _submit_tool(fixes: frozenset[str]) -> dict:
             "reason": {"type": "string", "description": "One short sentence."}}}}}
 
 
+FORCED_ASK = ("The model could not point to a sentence in the posting that supports its answer, "
+              "so ask the recruiter.")
+
+
+class PostingUnavailable(postings.PostingError):
+    """The link the user gave could not be loaded."""
+
+
 @dataclass
 class Result:
     url: str
@@ -69,11 +77,22 @@ class Result:
     gate_rejections: int = 0
     url_repairs: int = 0
     tool_errors: int = 0
+    unavailable: bool = False  # the posting itself could not be loaded: no answer was possible
     steps: int = 0
     seconds: float = 0.0
     trace_id: str = ""
     usage: dict = field(default_factory=dict)
     history: list = field(default_factory=list, repr=False)
+
+
+def _same_posting(typed, given: str) -> bool:
+    """Do two links name the same posting? Board and job id are compared, exactly as typed."""
+    if typed == given:
+        return True
+    try:
+        return postings.parse_url(str(typed)) == postings.parse_url(given)
+    except postings.PostingError:
+        return False
 
 
 class Agent:
@@ -91,7 +110,7 @@ class Agent:
 
     # tools -----------------------------------------------------------------------------------
     def _fetch(self, args: dict, result: Result, state: dict) -> str:
-        posting = self.loader(args.get("url", ""))
+        posting = self.loader(str(args.get("url") or ""))
         state["posting"] = posting
         result.title, result.company = posting.title, posting.company
         head = f"Title: {posting.title}\nCompany: {posting.company}\nLocation: {posting.location}\n\n"
@@ -115,12 +134,14 @@ class Agent:
             return "Call fetch_posting before submit_verdict."
         quote = str(args.get("quote") or "").strip()
         if "rules" in self.fixes:
-            verdict = evidence.CLAUSE_VERDICT.get(args.get("clause"))
+            clause = args.get("clause")
+            verdict = evidence.CLAUSE_VERDICT.get(clause) if isinstance(clause, str) else None
         else:
             verdict = args.get("verdict")
         if verdict not in VERDICTS:
             return "Invalid answer: use one of the allowed values."
         verified = evidence.quote_in(quote, posting.text)
+        forced = False
         if "gate" in self.fixes:
             with tracing.span("evidence_gate", "function",
                               **{"fineprint.quote": quote, "fineprint.quote_verified": verified,
@@ -132,8 +153,14 @@ class Agent:
                         return ("Rejected: that quote is not in the posting. Copy one sentence "
                                 "exactly, or answer ASK with an empty quote.")
                     verdict, quote = "ASK", ""
-        result.verdict, result.quote, result.quote_verified = verdict, quote, verified
-        result.reason = str(args.get("reason") or "")
+                    forced = True
+                elif quote and not verified:
+                    # An ASK needs no quote, so it is not rejected, but a sentence that is not
+                    # in the posting is never shown as if it were.
+                    s.set("fineprint.gate_dropped_quote", True)
+                    quote = ""
+        result.verdict, result.quote, result.quote_verified = verdict, quote, verified and bool(quote)
+        result.reason = (FORCED_ASK if forced else str(args.get("reason") or ""))
         return None
 
     def _run_tool(self, call: dict, tools: dict, result: Result, state: dict) -> tuple[str, bool]:
@@ -141,9 +168,11 @@ class Agent:
         raw = call["function"].get("arguments") or "{}"
         with tracing.span(f"execute_tool {name}", "gen_ai.execute_tool",
                           **{"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name,
+                             "gen_ai.tool.description": tools.get(name, {}).get("function", {})
+                             .get("description"),
                              "gen_ai.tool.call.id": call["id"],
                              "gen_ai.tool.call.arguments": raw}) as s:
-            done = False
+            done, args = False, None
             try:
                 if name not in tools:
                     raise ValueError(f"unknown tool {name}")
@@ -151,9 +180,10 @@ class Agent:
                 if not isinstance(args, dict):
                     raise ValueError("arguments must be an object")
                 if name == "fetch_posting":
-                    if "pin" in self.fixes and args.get("url") != state["url"]:
+                    if "pin" in self.fixes and not _same_posting(args.get("url"), state["url"]):
                         # The model retypes the link and sometimes misspells it ("andurlindustries").
                         # The question is about one link, so that is the only one the tool fetches.
+                        # A dropped tracking parameter or a stray space is not counted as a repair.
                         s.set("fineprint.url_from_model", str(args.get("url"))[:300])
                         s.set("fineprint.url_repaired", True)
                         result.url_repairs += 1
@@ -168,10 +198,19 @@ class Agent:
                     rejection = self._submit(args, result, state)
                     done = rejection is None
                     output = rejection or "Recorded."
-            except (ValueError, postings.PostingError) as e:
+                    if rejection:
+                        # A refused answer is a broken tool call too: the same query finds it.
+                        s.fail("VerdictRejected", rejection)
+            except (ValueError, TypeError, AttributeError, postings.PostingError) as e:
                 result.tool_errors += 1
                 output = f"Error: {e}"
                 s.fail(type(e).__name__, str(e))
+                s.set("gen_ai.tool.call.result", output)
+                if (isinstance(e, postings.PostingError) and name == "fetch_posting"
+                        and isinstance(args, dict) and args.get("url") == state["url"]):
+                    # The user's own link did not load (closed posting, network). Asking the
+                    # model to try again cannot help, so stop here with the real reason.
+                    raise PostingUnavailable(str(e)) from e
             s.set("gen_ai.tool.call.result", output)
         return output, done
 
@@ -196,9 +235,11 @@ class Agent:
             result.trace_id = root.trace_id
             start = time.monotonic()
             try:
+                postings.parse_url(url)  # an unsupported link is refused before any model call
                 self._loop(messages, definitions, names, result, usage, state)
             except (LLMError, postings.PostingError) as e:
                 result.error = str(e)
+                result.unavailable = isinstance(e, postings.PostingError)
                 root.fail(type(e).__name__, str(e))
             result.seconds = round(time.monotonic() - start, 2)
             if result.verdict is None and result.error is None:

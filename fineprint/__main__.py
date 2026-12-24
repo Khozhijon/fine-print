@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import evaluate, tracing
+from . import evaluate, postings, tracing
 from .agent import FIXES, Agent
 from .llm import Client, LLMError
 
@@ -29,8 +29,13 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("check", "eval", "web", "doctor"):
         p = sub.add_parser(name)
-        p.add_argument("--fix", action="append", choices=FIXES, default=[])
+        p.add_argument("--fix", action="append", choices=FIXES, default=[],
+                       help="switch one fix on (repeatable). With no --fix, check and web use all four "
+                            "and eval uses none")
         p.add_argument("--model")
+        if name in ("check", "web"):
+            p.add_argument("--baseline", action="store_true",
+                           help="run the first version, with none of the fixes (the one with the bugs)")
         if name == "check":
             p.add_argument("url")
             p.add_argument("--ask", help="a follow-up question in the same conversation")
@@ -51,7 +56,15 @@ def main(argv: list[str] | None = None) -> int:
     client = Client()
     if args.model:
         client.model = args.model
-    agent = Agent(client, fixes=args.fix)
+    # check and web are what a person uses, so they run the fixed agent unless told otherwise.
+    # eval keeps "no --fix means baseline", so every published run file means what its name says.
+    fixes = args.fix
+    if args.command in ("check", "web") and not fixes and not args.baseline:
+        fixes = FIXES
+    if args.command in ("check", "web") and args.fix and args.baseline:
+        parser.error("--baseline means no fixes: do not combine it with --fix")
+    # Test runs read saved copies of the postings when there are any; check and web read the live page.
+    agent = Agent(client, fixes=fixes, loader=postings.load if args.command == "eval" else postings.load_live)
     traced = tracing.init(environment=agent.variant)
 
     if args.command == "doctor":
@@ -81,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"{result.usage['output_tokens']} out tokens, trace {result.trace_id}")
             if args.ask and result.verdict:
                 print(f"\n> {args.ask}\n{agent.ask(result, args.ask)}")
+            if not result.verdict:
+                return 1
         else:
             tag = args.tag or time.strftime("%m%d-%H%M")
             out = evaluate.RUNS / f"{agent.variant}__{client.model.split('/')[-1]}__{tag}.jsonl"

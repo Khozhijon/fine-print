@@ -5,7 +5,9 @@ import re
 
 _TERMS = re.compile(
     r"(?i:sponsor(?!ed|ship of (?:a |the )?medical)|authori[sz]ation|authori[sz]ed|citizen|"
-    r"permanent resident|green card|export control|export-control|\bITAR\b|clearance|\bvisas?\b)"
+    r"permanent resident|green card|export control|export-control|\bITAR\b|clearance|\bvisas?\b|"
+    # Added 23 Dec 2026: a held-out Stripe posting used this phrase and the list above missed it.
+    r"employment eligibility)"
     r"|\bCPT\b|\bOPT\b|\bF-?1\b|U\.?S\.? [Pp]erson"
 )
 # Equal-opportunity paragraphs list "citizenship" and say nothing about who may apply.

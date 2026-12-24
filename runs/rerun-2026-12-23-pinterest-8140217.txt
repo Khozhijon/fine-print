@@ -1,0 +1,8 @@
+One extra run, 23 Dec 2026, small model (openai/gpt-oss-20b), all four fixes, live posting.
+It is not part of any table. The 12 Dec run of the same posting with the same fixes answered ASK.
+
+$ python -m fineprint check https://job-boards.greenhouse.io/pinterest/jobs/8140217 --ask "What exactly should I ask the recruiter, in two short questions?"
+UX Quantitative Research Intern (USA) (Pinterest)
+  SKIP  The posting requires full-time U.S. work authorization, which an F-1 student cannot provide for an internship.
+  "For this role, applicants must be currently legally authorized to work in the United States on a full-time basis."  [found in the posting]
+  1.36s, 1250 in / 485 out tokens, trace 792237904838436ab3651662c57400ed

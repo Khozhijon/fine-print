@@ -47,7 +47,8 @@ def run(agent: Agent, cases: list[dict], out: Path, log=print) -> list[dict]:
             f"trace {result.trace_id}" + (f"  ERROR {result.error}" if result.error else ""))
         tracing.flush()
         if result.error and result.error.startswith(DAILY_LIMIT):
-            log("stopped: daily limit. Run the same command again later to resume.")
+            log("stopped: daily limit. To resume later, run the same command with "
+                f"--tag {out.stem.rsplit('__', 1)[-1]}")
             break
     return rows
 
@@ -74,6 +75,8 @@ def summary(rows: list[dict]) -> dict:
         "made_up_quotes": sum(r["made_up_quote"] for r in rows),
         "clause_never_reached_model": sum(r["clause_reached_model"] is False for r in rows),
         "no_answer": sum(r["verdict"] is None for r in rows),
+        # Postings that have closed since they were labelled: not an answer, right or wrong.
+        "posting_unavailable": sum(bool(r.get("unavailable")) for r in rows),
         "model_calls": total("model_calls"),
         "input_tokens": total("input_tokens"),
         "output_tokens": total("output_tokens"),
@@ -96,6 +99,9 @@ def compare(files: list[Path]) -> str:
     columns = {p.stem: summary(read(p)) for p in files}
     keys = list(next(iter(columns.values())))
     width = max(len(k) for k in keys)
-    head = " " * width + "".join(f"  {name[:28]:>28}" for name in columns)
-    body = [k.ljust(width) + "".join(f"  {c[k]:>28}" for c in columns.values()) for k in keys]
-    return "\n".join([head, *body])
+    # File names are long (variant__model__tag), so each run gets a letter and a legend.
+    letters = [chr(ord("A") + i) if i < 26 else f"#{i + 1}" for i in range(len(columns))]
+    legend = [f"{letter}  {name}" for letter, name in zip(letters, columns)]
+    head = " " * width + "".join(f"  {letter:>9}" for letter in letters)
+    body = [k.ljust(width) + "".join(f"  {c[k]:>9}" for c in columns.values()) for k in keys]
+    return "\n".join([*legend, "", head, *body])

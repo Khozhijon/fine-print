@@ -42,6 +42,7 @@ def init(environment: str, dsn: str | None = None, transport=None) -> bool:
         transport=transport,
         environment=environment,
         release=f"fineprint@{__version__}",
+        server_name="fineprint",  # do not send this machine's host name
         traces_sample_rate=1.0,
         data_collection={"user_info": False},
         proxy_headers=_proxy_headers(),
@@ -114,7 +115,7 @@ def genai_messages(messages: list[dict]) -> list[dict]:
         if m["role"] == "tool":
             out.append({"role": "tool", "parts": [{
                 "type": "tool_call_response", "id": m["tool_call_id"],
-                "name": names.get(m["tool_call_id"], ""), "response": m["content"]}]})
+                "name": names.get(m["tool_call_id"], ""), "content": m["content"]}]})
             continue
         parts = []
         if m.get("content"):
