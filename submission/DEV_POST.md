@@ -266,7 +266,8 @@ misspelled link that *exists* would make the agent judge the wrong posting with 
 `pin` makes the tool fetch the link the user gave. On the six postings where the link had been
 misspelled, failed tool calls went from 6 to 0. That is a check and not a discovery: the fix removes
 the failure by construction. A rerun of the 18 on the larger model with all four
-fixes is 6 postings in (6 right, no failed tool call); the free tier's daily limit stopped it there.
+fixes got 18 of 18 with no failed tool call and 22,950 input tokens; `pin` repaired the link on all
+three Anduril postings (run in two parts, 24 and 25 Dec, because of the free tier's daily limit).
 
 A repair like this also silences the alarm: the tool call no longer fails, so the query above stops
 finding it. That is why the span keeps what the model typed and counts the repair. The query for

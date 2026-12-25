@@ -190,8 +190,9 @@ Since 24 Dec `pin` counts a repair only when the model's link names another boar
 tracking parameter is not a repair), and a refused `submit_verdict` is a failed tool span with
 `error.type` `VerdictRejected`. No published run had either case.
 
-Not measured: `gate` alone, the single fixes on 120b, `pin` on the full sets with 120b (a rerun of
-the 18 stands at 6 of 18, 6 right, stopped by the daily limit on 24 Dec). Raw rows are in
+Not measured: `gate` alone, the single fixes on 120b, `pin` on the held-out 24 with 120b (a rerun of
+the 18, done in two parts on 24 and 25 Dec because of the daily limit, got 18 of 18 with no failed
+tool call, 3 link repairs on the three Anduril postings and 22,950 input tokens). Raw rows are in
 `runs/*.jsonl`; `python -m fineprint compare runs/*.jsonl` rebuilds the numbers. The write-up is in
 `submission/DEV_POST.md`.
 
