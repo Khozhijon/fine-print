@@ -69,7 +69,7 @@ variants can be compared side by side.
 
 ## Evaluate
 
-`eval/cases.json` holds 18 real internship postings with a label (proposed by an AI assistant, reviewed by the author) and the exact clause
+`eval/cases.json` holds 18 real internship postings with a label (proposed by an AI assistant) and the exact clause
 the label rests on.
 
 ```bash
@@ -199,7 +199,7 @@ tool call, 3 link repairs on the three Anduril postings and 22,950 input tokens)
 ## Credit
 
 Lead developer: Khozhijon. I led the project from idea to submission and directed an AI
-pair-programmer (Claude Code) that helped write the code, which I reviewed and tested.
+pair-programmer (Claude Code) that helped write the code.
 
 ## License
 
