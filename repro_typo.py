@@ -9,9 +9,10 @@ named as you choose, and prints the link the model typed into the OTHER tool. No
     python repro_typo.py anything     # try your own
 
 In my runs (Dec 2026, temperature 0) the link's "andurilindustries" came back as "andurlindustries"
-or "anduririndustries" in 2 of 30 requests with `verdict` and in 30 of 30 with `clause`. The same
-request does not always give the same result, so run it a few times. Models change: you may see
-something different.
+or "anduririndustries" in 2 of 30 requests with `verdict` and in 30 of 30 with `clause`. Those counts
+are over five Anduril links; on this script's one link it was 0 of 6 with `verdict` and 6 of 6 with
+`clause`. The same request does not always give the same result, so run it a few times. Models
+change: you may see something different.
 """
 import json
 import os

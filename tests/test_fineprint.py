@@ -415,3 +415,25 @@ def test_a_refused_answer_is_a_failed_tool_span(spans):
     first, second = [s for s in spans() if s["name"] == "execute_tool submit_verdict"]
     assert (first["status"], first["error.type"]) == ("error", "VerdictRejected")
     assert second["status"] == "ok" and "error.type" not in second
+
+
+def test_a_closed_posting_stops_the_run_even_when_the_model_drops_a_tracking_parameter(spans):
+    agent, seen = make_agent([fetch(), fetch(), fetch()], fixes=("pin",))
+
+    def closed(url):
+        raise postings.PostingError("Could not load the posting (HTTPStatusError).")
+
+    agent.loader = closed
+    result = agent.check(URL + "?gh_src=abc")
+    assert len(seen) == 1 and result.unavailable
+
+
+def test_the_agent_span_counts_gate_rejections(spans):
+    agent, _ = make_agent([fetch(), submit(verdict="SKIP", quote="invented sentence about visas"),
+                           submit(verdict="SKIP", quote="another invented sentence here")],
+                          fixes=("gate",))
+    result = agent.check(URL)
+    root = [s for s in spans() if s["name"].startswith("invoke_agent")
+            and s["trace_id"] == result.trace_id][0]
+    assert root["fineprint.gate_rejections"] == result.gate_rejections == 2
+

@@ -10,8 +10,10 @@ tags: devchallenge, sentrychallenge, ai, python
 
 **Fine Print** is a small agent. You give it a link to a job posting, and it tells an international
 student whether to apply: `APPLY`, `SKIP` or `ASK`, with the sentence from the posting that the
-answer rests on. It has two tools: `fetch_posting(url)` returns the posting's text, and
-`submit_verdict(...)` records the answer.
+answer rests on. I am one: on an F-1 visa, whether I may apply often hangs on one sentence in the
+posting. It has two tools: `fetch_posting(url)` returns the posting's text, and
+`submit_verdict(...)` records the answer. A normal run is two requests to the model: in the first it asks
+to fetch the posting, in the second it answers.
 
 I built a first version, found its bugs in Sentry, and fixed them. One fix renamed the first field
 of `submit_verdict` from `verdict` to `clause`. The fixed version got all 18 of my development
@@ -22,20 +24,22 @@ a red tool call. The model had been handed a link and had typed it back with a l
 
 The model noticed, retried and answered correctly, so no accuracy score would ever show this. The
 first version had not had one failed tool call in its full runs on this model. Between the two
-versions the first request differs in one place: that field's name, in the schema of the tool the
-model was *not* calling yet.
+versions the first request differs in one field, in the schema of the tool the model was *not*
+calling yet. My fix had given that field a new name, new allowed values and a description:
 
 ```diff
   fetch_posting(url)
   submit_verdict(
 -   verdict: "APPLY" | "SKIP" | "ASK",
-+   clause:  "APPLY" | "SKIP" | "ASK",
++   clause:  one of seven kinds of clause, with a description,
     quote, reason)
 ```
 
-So I sent that first request alone and changed only the name (`gpt-oss-120b`, temperature 0). The
-link in the screenshot belongs to Anduril, and my 42 postings hold five Anduril links. Over three
-tests:
+So I sent that first request alone and took the change apart (`gpt-oss-120b`, temperature 0). The
+new values under the old name did nothing: 0 of 15 on Anduril's links. The new name with the old
+values was enough: 15 of 15. Every test from here on changes only the name. The link in the
+screenshot belongs to Anduril, and my 42 postings hold five Anduril links. Over three tests (the
+same five links asked six times per name, not 30 different links):
 
 | First field of `submit_verdict` | Anduril link misspelled in `fetch_posting` |
 |---|---|
@@ -52,7 +56,7 @@ looked at a tool schema at all without a failed span inside a run that had passe
 **Four things you can take from this post:**
 
 1. Search your traces for failed tool calls and group them by version. In Sentry: Explore > Traces,
-   then in "Group By" pick `environment` or `release`. If a tool fails more often in one version,
+   then in "Group By" pick whatever tells your versions apart (I used `environment`). If a tool fails more often in one version,
    compare the tool schemas of the two versions, not only the prompts.
 
    ```text
@@ -110,7 +114,8 @@ The four fixes, by the names I use below:
 
 *88 seconds, recorded on 15 Dec. The answers and the Sentry screens are from real runs. The narration
 is a synthetic voice. The video is older than the tests in this post: it says seven failed calls,
-which was the count on 12 Dec, and it does not show the rename test.*
+which was the count on 12 Dec, and it does not show the rename test. Its "55% fewer input tokens"
+is for the 18 development postings; on the unseen ones it was 28%.*
 
 ## Code
 
@@ -152,6 +157,7 @@ with tracing.span(f"execute_tool {name}", "gen_ai.execute_tool", **{
         output = self._fetch(args, result, state)
         s.set("fineprint.posting.chars_total", result.chars_total)
         s.set("fineprint.posting.chars_sent", result.chars_sent)
+        # test runs only: this needs a labelled clause
         s.set("fineprint.clause_reached_model",
               evidence.quote_in(state["clause"], output))
     except postings.PostingError as e:
@@ -219,10 +225,12 @@ Seven by 12 Dec, and two more on 15 Dec, the day I published. Of the seven, five
 Anduril postings in my test sets, one was a Datadog posting (`datadoc` for `datadog`) and one was a
 demo run.
 
-To find the cause I sent the first request alone and varied only that field, with Sentry counting
+To find the cause I sent the first request alone and varied only that field (its name, its values,
+its description), with Sentry counting
 the misspelled links per variant. First on the six postings where a fetch had failed, three times
 each: `clause` 15 of 18, `verdict` 2 of 18. All 17 are Anduril links. The Datadog slip needed more
-than the rename: it came back only with the full schema that `rules` sends.
+than the rename: it never came back with the name alone, only with the new name and the new values
+together (3 of 6).
 
 Six hand-picked postings prove little, so I ran every posting once per name. In the screenshot,
 "baseline" is the field named `verdict` and "only the field renamed" is `clause`:
@@ -278,8 +286,9 @@ the bug is now `fineprint.url_repaired:true`.
 The posting from the first waterfall: 6 spans instead of 25, 1,284 input tokens instead of 19,780,
 and the right answer. The model still typed the link wrong, and the span says so.
 
-The other fixes got one run each on the small model (table in the README). `scan` alone fixed the
-cut-off and did not raise accuracy, `rules` alone fixed nothing, all four together got 18 of 18.
+`scan` and `rules` got one run each alone on the small model (table in the README); I have no
+finished run of `gate` or `pin` alone. `scan` alone fixed the cut-off and did not raise accuracy,
+`rules` alone fixed nothing, all four together got 18 of 18.
 That is a step in the right direction and not proof: on 23 Dec I ran one Pinterest posting again and
 got `SKIP` where the 12 Dec run had answered `ASK`.
 
@@ -329,5 +338,4 @@ first text is in the repo's history.*
 ## How it was made
 
 I led the project from idea to submission and directed an AI pair-programmer (Claude Code) that
-helped write the code, propose the labels and draft this post. I reviewed the code and the labels,
-and tested the agent.
+helped write the code, propose the labels and draft this post.

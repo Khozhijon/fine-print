@@ -17,6 +17,8 @@ This is not legal advice. Your school's international office has the final word 
 
 ## Run it
 
+No keys? The tests and the result tables run without any: see [Test](#test).
+
 You need Python 3.10 or newer (`python3 --version`), a free [Groq](https://console.groq.com/keys)
 key (open-weight `gpt-oss-20b`) and a free [Sentry](https://sentry.io) project (platform: Python).
 The DSN is in Sentry under Settings > Projects > your project > Client Keys (DSN).
@@ -152,6 +154,19 @@ the answer tool's first field. Named `verdict`: 2 misspelled links in 36. Named 
 uses): 42 in 54. The six postings were chosen because they had failed before. Rows are in
 `eval/url_probe_results.jsonl`.
 
+`rules` changes three things in that field: its name, its allowed values (three verdicts become
+seven kinds of clause) and it adds a description. On the five Anduril links, three requests each:
+
+| First field | Anduril links misspelled |
+|---|---|
+| `verdict`, three verdicts (first version) | 2 of 15 |
+| `verdict`, seven clause kinds | 0 of 15 |
+| `clause`, three verdicts (only the name changed) | 15 of 15 |
+| `clause`, seven clause kinds | 9 of 15 |
+| `clause`, seven clause kinds, description (what `rules` sends) | 15 of 15 |
+
+The name alone is enough, the values alone do nothing. Every later test changes only the name.
+
 `.venv/bin/python eval/url_probe.py all` is the same test on postings that were not picked: every posting once,
 with the field named `verdict`, `clause` and `category`. All 42 postings (23 and 24 Dec 2026):
 `verdict` 1 of 42, `clause` 6 of 42, `category` 6 of 42. Ten of the thirteen changed links are the five
@@ -169,7 +184,7 @@ the prompt changed 0 of 10. On three made-up company names, twice each: `sterili
 Summed over the three tests, on the five Anduril links and with nothing changed but the name:
 `verdict` 2 misspelled of 30 requests, `clause` 30 of 30. The rename does not create the slip, it
 makes a rare one constant. The Datadog slip (`datadoc`) never came back with the rename alone, only
-with the full `rules` schema.
+with the new name and the new values together (3 of 6 requests).
 
 `repro_typo.py` repeats it for one posting (three requests) with one file and no install:
 
@@ -188,7 +203,14 @@ versions, in the baseline because of the cut and with the fixes because `scan`'s
 
 Since 24 Dec `pin` counts a repair only when the model's link names another board or job (a dropped
 tracking parameter is not a repair), and a refused `submit_verdict` is a failed tool span with
-`error.type` `VerdictRejected`. No published run had either case.
+`error.type` `VerdictRejected`. No published run had either case. Since 27 Dec a closed posting
+stops the run with the real reason even when the model drops the link's tracking parameter, and
+the agent span carries `fineprint.gate_rejections`.
+
+Known limits, left as they are because every published number is about this code: `gate` treats a
+quote shorter than 12 characters as not found, so a real two-word quote ("US citizens") ends in a
+forced `ASK`; `scan`'s word list misses passive wording such as "cannot be sponsored"; and a
+refused answer is a failed span in Sentry but is not counted in `tool_errors` by `compare`.
 
 Not measured: `gate` alone, the single fixes on 120b, `pin` on the held-out 24 with 120b (a rerun of
 the 18, done in two parts on 24 and 25 Dec because of the daily limit, got 18 of 18 with no failed
@@ -199,8 +221,10 @@ tool call, 3 link repairs on the three Anduril postings and 22,950 input tokens)
 ## Credit
 
 Lead developer: Khozhijon. I led the project from idea to submission and directed an AI
-pair-programmer (Claude Code) that helped write the code.
+pair-programmer (Claude Code) that helped write the code, propose the test labels and draft the
+write-up.
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. The licence covers the code. Sentences quoted from job postings in `eval/` and
+`runs/` remain their employers'.

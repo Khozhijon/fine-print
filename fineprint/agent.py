@@ -207,7 +207,8 @@ class Agent:
                 s.fail(type(e).__name__, str(e))
                 s.set("gen_ai.tool.call.result", output)
                 if (isinstance(e, postings.PostingError) and name == "fetch_posting"
-                        and isinstance(args, dict) and args.get("url") == state["url"]):
+                        and isinstance(args, dict)
+                        and _same_posting(args.get("url"), state["url"])):
                     # The user's own link did not load (closed posting, network). Asking the
                     # model to try again cannot help, so stop here with the real reason.
                     raise PostingUnavailable(str(e)) from e
@@ -250,6 +251,7 @@ class Agent:
             root.set("gen_ai.output.messages", [tracing.text_message("assistant", answer)])
             root.set("fineprint.verdict", result.verdict)
             root.set("fineprint.quote_verified", result.quote_verified)
+            root.set("fineprint.gate_rejections", result.gate_rejections)
             root.set("fineprint.steps", result.steps)
             root.set("fineprint.rate_limit_wait_seconds", usage.wait_seconds)
             # Time the agent itself took: on a free tier most of the wall clock is the rate limiter.
